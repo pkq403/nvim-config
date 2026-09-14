@@ -173,12 +173,11 @@ require('lazy').setup({
       spec = {
         { '<leader>c', group = '[C]ode', mode = { 'n', 'x' } },
         { '<leader>d', group = '[D]ocument' },
-        { '<leader>r', group = '[R]ename' },
         { '<leader>s', group = '[S]earch' },
         { '<leader>w', group = '[W]orkspace' },
-{ '<leader>t', group = '[T]oggle' },
-          { '<leader>T', group = '[T]est' },
-          { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+        { '<leader>t', group = '[T]oggle' },
+        { '<leader>T', group = '[T]est' },
+        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
       },
     },
   },
@@ -595,7 +594,9 @@ require('lazy').setup({
 
           -- Rename the variable under your cursor.
           --  Most Language Servers support renaming across files, etc.
-          map('<leader>rn', vim.lsp.buf.rename, '[R]e[n]ame')
+          vim.keymap.set('n', 'grn', function()
+            return ':IncRename ' .. vim.fn.expand '<cword>'
+          end, { buffer = event.buf, expr = true, remap = false, desc = 'LSP: [R]e[n]ame' })
 
           -- Execute a code action, usually your cursor needs to be on top of an error
           -- or a suggestion from your LSP for this to activate.
@@ -700,7 +701,11 @@ require('lazy').setup({
         html = {},
         vtsls = {
           filetypes = {
-            'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'vue',
+            'javascript',
+            'javascriptreact',
+            'typescript',
+            'typescriptreact',
+            'vue',
           },
           settings = {
             vtsls = {
@@ -708,7 +713,7 @@ require('lazy').setup({
                 globalPlugins = {
                   {
                     name = '@vue/typescript-plugin',
-                    location = vim.fn.stdpath('data') .. '/mason/packages/vue-language-server/node_modules/@vue/language-server',
+                    location = vim.fn.stdpath 'data' .. '/mason/packages/vue-language-server/node_modules/@vue/language-server',
                     languages = { 'vue' },
                     configNamespace = 'typescript',
                   },
@@ -720,10 +725,14 @@ require('lazy').setup({
         eslint = {
           on_attach = function(client, bufnr)
             local base = vim.lsp.config.eslint and vim.lsp.config.eslint.on_attach
-            if base then base(client, bufnr) end
+            if base then
+              base(client, bufnr)
+            end
             vim.api.nvim_create_autocmd('BufWritePre', {
               buffer = bufnr,
-              callback = function() vim.cmd 'LspEslintFixAll' end,
+              callback = function()
+                vim.cmd 'LspEslintFixAll'
+              end,
             })
           end,
         },
@@ -966,8 +975,29 @@ require('lazy').setup({
     main = 'nvim-treesitter.config', -- Sets main module to use for opts
     opts = {
       ensure_installed = {
-        'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'vim', 'vimdoc',
-        'javascript', 'typescript', 'tsx', 'vue', 'css', 'scss', 'jsdoc', 'jsonc', 'graphql', 'yaml', 'regex',
+        'bash',
+        'c',
+        'diff',
+        'html',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'python',
+        'query',
+        'vim',
+        'vimdoc',
+        'javascript',
+        'typescript',
+        'tsx',
+        'vue',
+        'css',
+        'scss',
+        'jsdoc',
+        'jsonc',
+        'graphql',
+        'yaml',
+        'regex',
       },
       auto_install = true,
       highlight = {
@@ -991,6 +1021,8 @@ require('lazy').setup({
   require 'custom.plugins.flash',
   require 'custom.plugins.vim-tpipeline',
   require 'custom.plugins.nvim-ts-autotag',
+  require 'custom.plugins.snacks',
+  require 'custom.plugins.inc-rename',
   -- require 'custom.plugins.treesitter-text-objects',
   require 'custom.plugins.themes',
 
@@ -1022,7 +1054,7 @@ require('lazy').setup({
 })
 -- Autocmds
 require 'autocmds.autoimports-ts'
-require 'autocmds.pre-commit'
+-- require 'autocmds.pre-commit'
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
 vim.cmd 'colorscheme nightfox'
