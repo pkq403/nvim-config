@@ -658,6 +658,17 @@ require('lazy').setup({
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
       capabilities.positionEncoding = 'utf-16'
       local servers = {
+        jdtls = {
+          settings = {
+            java = {
+              configuration = {
+                runtimes = {
+                  { name = 'JavaSE-25', path = '/home/pkq403/.sdkman/candidates/java/25.0.5.1+2-tem', default = true },
+                },
+              },
+            },
+          },
+        },
         gopls = {
           cmd = { 'gopls' },
           filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
@@ -742,6 +753,7 @@ require('lazy').setup({
 
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
+        'jdtls',
         'debugpy',
         'mypy',
         'prettierd',
@@ -975,6 +987,7 @@ require('lazy').setup({
     main = 'nvim-treesitter.config', -- Sets main module to use for opts
     opts = {
       ensure_installed = {
+        'java',
         'bash',
         'c',
         'diff',
